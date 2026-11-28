@@ -1760,6 +1760,17 @@ function caveBase(c,W,H,FL,r,seed,opt={}){
   for(let i=0;i<16;i++){const x=Math.floor(r()*W),y=fl[Math.min(W-1,x)]+2+Math.floor(r()*(H-FL-3)),w=2+Math.floor(r()*3);R(c,x,y,w,2,PX.rock2);R(c,x,y,w,1,PX.rock4);R(c,x+w,y+1,1,1,PX.rock1);}
   return {ceil,fl};
 }
+/* 세밀한 종유석·석순 */
+function tite2(c,x,y0,h,w,drips){const C=["#fbf6ea","#e8dcc4","#c9b896","#9c8a6c"];
+  for(let k=0;k<h;k++){const ww=Math.max(1,Math.round(w*Math.pow(1-k/h,.75)));const x0=x-Math.floor(ww/2);
+    R(c,x0,y0+k,ww,1,k%6===2?C[0]:C[1]);if(ww>1)R(c,x0,y0+k,1,1,C[0]);if(ww>2)R(c,x0+ww-1,y0+k,1,1,C[2]);if(ww>4)R(c,x0+ww-2,y0+k,1,1,C[3]);}
+  R(c,x,y0+h,1,1,"#bfe8fa");if(drips)drips.push({x,y:y0+h+1});}
+function mite2(c,x,yb,h,w){const C=["#f4ecd8","#dccfb2","#b8a684","#8c7a5c"];
+  for(let k=0;k<h;k++){const ww=Math.max(1,Math.round(w*Math.pow(1-k/h,.9)));const x0=x-Math.floor(ww/2);
+    R(c,x0,yb-k,ww,1,k%5===1?C[0]:C[1]);R(c,x0,yb-k,1,1,C[0]);if(ww>2)R(c,x0+ww-1,yb-k,1,1,C[2]);if(ww>4)R(c,x0+ww-2,yb-k,1,1,C[3]);}}
+function curtain2(c,x0,y0,w,h,r){for(let i=0;i<w;i++){const hh=Math.round(h*(.55+.45*Math.abs(Math.sin(i*.55+r()*0.4))));
+  for(let k=0;k<hh;k++){const t=i%4;R(c,x0+i,y0+k,1,1,t===0?"#fbf2dc":t===1?"#e8cfa4":t===2?"#d4b07c":"#a8825a");}
+  if(i%4===1)R(c,x0+i,y0+hh,1,1,"#bfe8fa");}}
 function stalactite(c,x,y0,h,cols,drips){
   const [hi,mid,lo]=cols;
   for(let k=0;k<h;k++){const w=Math.max(1,Math.round((h-k)/h*4));const x0=x-Math.floor(w/2);
@@ -1784,7 +1795,7 @@ function water(c,x,y,w,h,r,anim){
 
 /* ---- 장면 ---- */
 const ART={
-  gossi:{e:"mouth",hall:"hall",water:"stream",crawl:"crawl",pool:"rim"},
+  gossi:{e:"gs_gate",hall:"gs_hall",water:"gs_stream",crawl:"gs_crawl",pool:"gs_pool"},
   gosu:{e:"hall",bats:"bats",deco:"deco",cliff:"cliff",flower:"coral"},
   seong:{e:"mouth",wall:"wall",lake1:"stream",sump:"sump",bell:"lake",hall:"hall"},
   hwaam:{e:"mine",tunnel:"mine",shaft:"shaft",natural:"vein"},
@@ -1936,6 +1947,58 @@ function drawScene(cv,type,seed,opt={}){
       if(ent){for(let y=0;y<H;y++)for(let x=0;x<40;x++)R(c,x,y,1,1,y<FL-6?(dith(x,y,y/60)?PX.sky:PX.sky2):PX.grass);for(let y=0;y<H;y++)R(c,40,y,4,1,"#2a1a0e");lights.push({x:14,y:40,r:70,c:[.95,1,1.05],a:1.3});pl.x=92;}
       else pl.x=120;
       break;}
+    case "gs_gate":{
+      for(let x=0;x<W;x++){for(let y=fl[x]-1;y<H;y++)R(c,x,y,1,1,x<112?(y%3?"#5c5f66":"#3e4148"):((x*7+y*3)%11?PX.rock2:PX.rock3));}
+      for(let x=0;x<112;x++){R(c,x,FL-2,1,1,"#9aa0aa");if(x%3===0)R(c,x,FL-1,1,4,"#2c2f36");}
+      for(let x=4;x<110;x+=14){R(c,x,FL-16,2,14,"#7a808a");R(c,x,FL-16,1,14,"#b8bec8");}
+      R(c,0,FL-17,110,2,"#a8aeb8");R(c,0,FL-17,110,1,"#d8dee8");R(c,0,FL-9,110,1,"#7a808a");
+      [22,66].forEach(x=>{R(c,x,30,6,4,"#3a3a40");R(c,x+1,31,4,2,"#fff6c0");lights.push({x:x+3,y:34,r:56,c:[1,.86,.6],a:1.3});});
+      for(let i=0;i<9;i++)tite2(c,8+i*11+Math.floor(r()*5),ceil[8+i*11]-1,6+Math.floor(r()*12),2+Math.floor(r()*2),i%2?anim.drips:null);
+      for(let i=0;i<4;i++)mite2(c,90+i*5,FL-17,4+Math.floor(r()*5),3);
+      // 철문
+      R(c,112,14,3,FL-12,"#2c2f36");R(c,113,14,1,FL-12,"#6a707a");R(c,112,12,22,3,"#2c2f36");R(c,112,12,22,1,"#6a707a");
+      for(let k=0;k<7;k++){const x=118+k*3,y=16+k*2;for(let yy=y;yy<FL-2+k;yy++)R(c,x,yy,1,1,yy%9===0?"#8a909a":"#3e424a");}
+      R(c,116,30,22,2,"#3e424a");R(c,116,56,24,2,"#3e424a");
+      R(c,98,40,12,8,"#f4f4f0");R(c,99,41,10,6,"#d83a2a");R(c,100,43,8,2,"#f4f4f0");
+      for(let i=0;i<14;i++)tite2(c,140+Math.floor(r()*96),0,0,0,null);
+      tites(12,CS,7,140);mites(5,CS,6,150);
+      pl.x=164;break;}
+    case "gs_hall":{
+      for(let x=0;x<W;x++){ceil[x]=Math.max(3,ceil[x]-3);}
+      for(let i=0;i<34;i++){const x=Math.floor(r()*W);tite2(c,x,Math.max(0,ceil[x]-2),4+Math.floor(r()*(i%5===0?26:14)),2+Math.floor(r()*3),i%3?null:anim.drips);}
+      [[132,7],[176,5],[214,9]].forEach(([x,w])=>{for(let y=ceil[x];y<fl[x];y++){const t=(y-ceil[x])/(fl[x]-ceil[x]);const ww=Math.round(w*(1+.8*Math.max(0,.2-t)*5+.8*Math.max(0,t-.8)*5)+Math.sin(y*.7)*.6);const x0=x-Math.floor(ww/2);
+        R(c,x0,y,ww,1,"#e0d2b4");R(c,x0,y,2,1,"#fbf3e0");R(c,x0+ww-2,y,2,1,"#b09a74");if(y%7===0)R(c,x0+1,y,ww-2,1,"#c8b48e");}});
+      curtain2(c,186,ceil[186],26,30,r);
+      for(let i=0;i<12;i++){const x=90+Math.floor(r()*140);mite2(c,x,fl[x],3+Math.floor(r()*12),3+Math.floor(r()*3));}
+      for(let i=0;i<3;i++){const x=40+i*46;R(c,x,fl[x]-1,16,2,"#3a6890");R(c,x+1,fl[x]-1,14,1,"#7ab8e0");R(c,x+4,fl[x]-1,3,1,"#cfeefc");}
+      pl.x=58;break;}
+    case "gs_stream":{
+      for(let x=0;x<W;x++){ceil[x]=ceil[x]+8;for(let y=0;y<ceil[x];y++)R(c,x,y,1,1,y===ceil[x]-1?PX.rock3:dith(x,y,.4)?PX.rock1:PX.rock0);}
+      for(let i=0;i<20;i++){const x=Math.floor(r()*W);tite2(c,x,ceil[x]-1,3+Math.floor(r()*9),2,i%2?anim.drips:null);}
+      const wy=FL-7;
+      for(let y=wy;y<H;y++)for(let x=0;x<W;x++){const t=(y-wy)/(H-wy);let col=y===wy?"#a8dcf5":t<.25?(dith(x,y,.5)?"#4f95d6":"#2f6fb0"):t<.6?(dith(x,y,t)?"#22528a":"#2f6fb0"):"#1a3e6a";R(c,x,y,1,1,col);}
+      for(let i=0;i<9;i++){const x=20+i*25+Math.floor(r()*10),y=wy+2+Math.floor(r()*8),w=4+Math.floor(r()*6);R(c,x,y,w,3,"#5a4a40");R(c,x,y,w,1,"#8a7462");R(c,x-1,y+1,w+2,1,"#a8dcf5");}
+      for(let i=0;i<5;i++){const x=Math.floor(r()*W);for(let k=0;k<8;k++)if(dith(x+k,wy+1,.5))R(c,x+k,wy+1,1,1,"#cfeefc");}
+      anim.water.push({x:0,y:wy,w:W,h:H-wy});pl.o.wade=1;pl.x=84;break;}
+    case "gs_crawl":{
+      for(let x=0;x<W;x++){const h=60+Math.round(Math.sin(x/13)*3+Math.sin(x/5)*1);ceil[x]=h;
+        R(c,x,h-1,1,1,PX.rock5);R(c,x,h-2,1,1,PX.rock4);
+        for(let y=h;y<fl[x]-1;y++)R(c,x,y,1,1,dith(x,y,.35+(y-h)/40)?"#1a1418":"#2a2024");}
+      for(let i=0;i<26;i++){const x=Math.floor(r()*W);for(let k=0;k<2+Math.floor(r()*5);k++)R(c,x,ceil[x]+k,1,1,k%2?"#e8dcc4":"#fbf6ea");}
+      for(let x=0;x<W;x++)for(let y=fl[x]-1;y<H;y++){const v=r();R(c,x,y,1,1,y===fl[x]-1?"#8a6a48":v<.15?"#7a5a3a":v<.5?"#6a4a30":"#5a3e28");}
+      for(let x=10;x<96;x+=3){R(c,x,FL+1,2,1,"#4a3020");R(c,x+1,FL+3,2,1,"#4a3020");}
+      for(let y=ceil[230];y<FL;y++)for(let x=226;x<W;x++)if(dith(x,y,(x-226)/14))R(c,x,y,1,1,PX.dark);
+      pl.o.lie=1;pl.x=110;break;}
+    case "gs_pool":{
+      for(let i=0;i<22;i++){const x=Math.floor(r()*W);tite2(c,x,ceil[x]-1,4+Math.floor(r()*14),2+Math.floor(r()*2),i%3?null:anim.drips);}
+      const py=FL-4,px0=96,px1=W-8;
+      for(let x=px0-6;x<px1+6;x++){R(c,x,py-2,1,2,"#e8dcc4");R(c,x,py-2,1,1,"#fbf6ea");}
+      for(let y=py;y<H;y++)for(let x=px0;x<px1;x++){const t=(y-py)/(H-py);R(c,x,y,1,1,y===py?"#cff4f0":t<.3?(dith(x,y,.5)?"#5ac8c0":"#3aa8a8"):dith(x,y,t)?"#1e6e7a":"#2a8890");}
+      for(let i=0;i<9;i++){const x=px0+10+Math.floor(r()*(px1-px0-20)),y=py+4+Math.floor(r()*8);R(c,x,y,2,2,"#fff8ec");R(c,x,y,1,1,"#ffffff");}
+      for(let x=px0;x<px1;x+=1){const sx=x;if(r()<.12){const hgt=2+Math.floor(r()*6);for(let k=0;k<hgt;k++)if(dith(sx,py+1+k,.45))R(c,sx,py+1+k,1,1,"#a8e4e0");}}
+      for(let x=px1;x<W;x++)for(let y=12;y<FL;y++)if(dith(x,y,.7))R(c,x,y,1,1,PX.rock0);
+      anim.water.push({x:px0,y:py,w:px1-px0,h:H-py});lights.push({x:150,y:py+6,r:40,c:[.6,1,1],a:.5});
+      pl.x=62;break;}
     case "falls":{
       tites(20,CS,10);
       water(c,60,FL-12,W-60,H-FL+12,r,anim);
